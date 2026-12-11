@@ -222,7 +222,8 @@ function Connector({
 
 export function Hero() {
   const shouldReduceMotion = useReducedMotion();
-  const [phase, setPhase] = useState(0);
+  const [animatedPhase, setPhase] = useState(0);
+  const phase = shouldReduceMotion ? 10 : animatedPhase;
   const [completionAnnouncement, setCompletionAnnouncement] = useState("");
 
   const handlePrimaryClick = () => {
@@ -234,6 +235,10 @@ export function Hero() {
   };
 
   useEffect(() => {
+    if (shouldReduceMotion) {
+      return;
+    }
+
     const controller = new AbortController();
     const { signal } = controller;
     const sequence: Array<[number, number]> = [
@@ -248,11 +253,6 @@ export function Hero() {
       [9, 700],
       [10, 0],
     ];
-
-    if (shouldReduceMotion) {
-      setPhase(10);
-      return () => controller.abort();
-    }
 
     const runLoop = async () => {
       await waitForVisibleDelay(700, signal);

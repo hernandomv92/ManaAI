@@ -31,6 +31,9 @@ type CarouselContextProps = {
 } & CarouselProps;
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null);
+const ScrollPrev = 1;
+const ScrollNext = 2;
+const getServerScrollSnapshot = () => 0;
 
 function useCarousel() {
   const context = React.useContext(CarouselContext);
@@ -65,17 +68,34 @@ const Carousel = React.forwardRef<
       },
       plugins
     );
-    const [canScrollPrev, setCanScrollPrev] = React.useState(false);
-    const [canScrollNext, setCanScrollNext] = React.useState(false);
+    const subscribeToScroll = React.useCallback(
+      (onStoreChange: () => void) => {
+        if (!api) {
+          return () => {};
+        }
 
-    const onSelect = React.useCallback((api: CarouselApi) => {
-      if (!api) {
-        return;
-      }
+        api.on('reInit', onStoreChange);
+        api.on('select', onStoreChange);
 
-      setCanScrollPrev(api.canScrollPrev());
-      setCanScrollNext(api.canScrollNext());
-    }, []);
+        return () => {
+          api.off('reInit', onStoreChange);
+          api.off('select', onStoreChange);
+        };
+      },
+      [api]
+    );
+
+    const getScrollSnapshot = React.useCallback(() => {
+      // Use a primitive snapshot so unchanged controls keep the same value.
+      return (api?.canScrollPrev() ? ScrollPrev : 0) |
+        (api?.canScrollNext() ? ScrollNext : 0);
+    }, [api]);
+
+    const scrollSnapshot = React.useSyncExternalStore(
+      subscribeToScroll,
+      getScrollSnapshot,
+      getServerScrollSnapshot
+    );
 
     const scrollPrev = React.useCallback(() => {
       api?.scrollPrev();
@@ -106,20 +126,6 @@ const Carousel = React.forwardRef<
       setApi(api);
     }, [api, setApi]);
 
-    React.useEffect(() => {
-      if (!api) {
-        return;
-      }
-
-      onSelect(api);
-      api.on('reInit', onSelect);
-      api.on('select', onSelect);
-
-      return () => {
-        api?.off('select', onSelect);
-      };
-    }, [api, onSelect]);
-
     return (
       <CarouselContext.Provider
         value={{
@@ -130,8 +136,8 @@ const Carousel = React.forwardRef<
             orientation || (opts?.axis === 'y' ? 'vertical' : 'horizontal'),
           scrollPrev,
           scrollNext,
-          canScrollPrev,
-          canScrollNext,
+          canScrollPrev: (scrollSnapshot & ScrollPrev) !== 0,
+          canScrollNext: (scrollSnapshot & ScrollNext) !== 0,
         }}
       >
         <div

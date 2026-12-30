@@ -1,3 +1,5 @@
+import { siteContent } from "@/lib/content";
+import ScopeSelector from "./ScopeSelector";
 import type { Metadata } from "next";
 import { Mail, SlidersHorizontal, Box, Check } from "lucide-react";
 import Image from "next/image";
@@ -8,13 +10,37 @@ import styles from "./orders.module.css";
 const route = "/procesamiento-de-ordenes";
 const title = "Atiende tus pedidos a tiempo sin que todo dependa de ti";
 const description =
-  "Revisamos contigo cómo pasan tus pedidos del correo a la factura y al despacho. Empezamos por el paso que más tiempo le quita a tu equipo y nos encargamos de configurar y probar el cambio.";
+  "Automatiza las tareas repetitivas de tus pedidos sin perder el control. En una llamada de 30 minutos identificamos dónde se frena tu proceso y por dónde empezar.";
 const schedulingUrl = "https://calendly.com/hernandomv-xnsf/30min";
 
 const checklist = [
-  "¿Vuelves al correo para comprobar qué pidió el cliente antes de facturar o despachar?",
-  "¿Te toca responder fuera de horario porque un pedido quedó sin resolver?",
-  "¿Tu equipo tiene que preguntarte si una orden ya se facturó, se despachó o sigue pendiente?",
+  [
+    "Revisar lo mismo dos veces",
+    "¿Vuelves al correo para confirmar qué pidió el cliente antes de facturar?",
+  ],
+  [
+    "Trabajar fuera de horario",
+    "¿Terminas por la noche los pedidos que no alcanzaste a despachar?",
+  ],
+  [
+    "Ser la única persona con la respuesta",
+    "¿Tu equipo tiene que preguntarte si ya se facturó o salió un pedido?",
+  ],
+];
+
+const comparison = [
+  [
+    "Volvían al PDF para saber qué podían facturar.",
+    "Las referencias listas para facturar quedan identificadas.",
+  ],
+  [
+    "Preparaban los documentos de despacho por separado.",
+    "Los datos de la orden se usan para preparar la guía de envío.",
+  ],
+  [
+    "Consultaban varios sistemas para responder al cliente.",
+    "El equipo sigue cada pedido desde un solo portal.",
+  ],
 ];
 
 export const metadata: Metadata = {
@@ -27,16 +53,16 @@ export const metadata: Metadata = {
 
 const kickoff = [
   [
-    "Nos muestras una orden",
-    "Vemos cómo la gestionas hoy y qué pasos quieres conservar bajo tu control.",
+    "Entendemos tu proceso",
+    "Identificamos dónde se pierde tiempo y qué decisiones quieres conservar.",
   ],
   [
-    "Configuramos y probamos",
-    "Nos encargamos de poner a prueba lo acordado. No necesitas saber de tecnología ni aprender a configurar herramientas.",
+    "Configuramos el cambio",
+    "Conectamos y probamos los pasos acordados. Tu equipo no tiene que aprender a configurar herramientas.",
   ],
   [
-    "Revisas el resultado",
-    "Validamos contigo que el proceso funcione como esperas antes de ampliar el alcance.",
+    "Tú das el visto bueno",
+    "Revisamos juntos el resultado. Tú decides cuándo ponerlo en marcha y si quieres ir más allá.",
   ],
 ];
 
@@ -51,7 +77,7 @@ const icons = [Mail, SlidersHorizontal, Box];
 function ScheduleAction() {
   return (
     <a className={styles.cta} href={schedulingUrl}>
-      Revisemos tus pedidos
+      Agendar una llamada
     </a>
   );
 }
@@ -198,13 +224,10 @@ const orders = [
 function OrderPreview() {
   return (
     <section className={styles.dashboard}>
-      <h2>
-        El estado de cada pedido, <br />
-        en un solo lugar.
-      </h2>
+      <h2>¿Ya salió el pedido?</h2>
       <p>
-        Tu equipo puede responderle al cliente sin preguntarte a ti. Basta con
-        consultar qué se facturó, qué tiene guía y qué falta para despachar.
+        Tu equipo puede responder sin preguntarte a ti. Prueba los filtros para
+        ver qué pedidos ya salieron y cuáles necesitan atención.
       </p>
       <div className={styles.desk}>
         <div className={styles.bar}>
@@ -271,7 +294,7 @@ export default function OrderProcessingPage() {
         <div className={styles.links}>
           <a href="#pedidos">Pedidos</a>
           <a href="#caso">Caso Genyx</a>
-          <a href="#proceso">Cómo funciona</a>
+          <a href="#alcance">Cómo funciona</a>
         </div>
         <ScheduleAction />
       </nav>
@@ -299,13 +322,14 @@ export default function OrderProcessingPage() {
               dependa de ti.
             </h1>
             <p>
-              Si tu equipo tiene que volver al correo y copiar los mismos datos
-              para facturar y despachar, es fácil equivocarse. Y si solo tú
-              puedes aclarar qué pidió el cliente, el pedido espera.
+              Automatizamos las tareas repetitivas desde que llega la orden
+              hasta el despacho. Tu equipo puede avanzar sin esperar por ti y tú
+              decides qué aprobar.
             </p>
             <ScheduleAction />
             <p className={styles.note}>
-              Puedes traer una orden sin datos sensibles.
+              En 30 minutos identificamos dónde se frena tu proceso y qué
+              conviene resolver primero.
             </p>
           </div>
           <div className={styles.float}>
@@ -323,30 +347,50 @@ export default function OrderProcessingPage() {
           <div>
             <h2>¿Cuánto de tu día se va en resolver pedidos?</h2>
             <p>
-              La orden llega justo cuando estás atendiendo otro asunto. Cuando
-              vuelves al correo, ya es tarde para despachar. El pedido queda
-              para mañana o terminas trabajando fuera de horario.
+              Una orden llega cuando estás ocupado. Queda para después. Con las
+              prisas, basta con copiar mal una cantidad para retrasar el
+              despacho.
             </p>
             <ol className={styles.questions}>
-              {checklist.map((q, i) => (
-                <li key={q}>
+              {checklist.map(([name, question], i) => (
+                <li key={name}>
                   <strong aria-hidden="true">0{i + 1}</strong>
-                  {q}
+                  <div>
+                    <h3>{name}</h3>
+                    {question}
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         </section>
+        <section className={styles.case} id="caso">
+          <div className={styles.tag}>Caso real · Genyx</div>
+          <h2>
+            De buscar en varios sistemas a seguir cada pedido en un solo portal.
+          </h2>
+          <div className={styles.compare}>
+            {["Antes", "Ahora"].map((label, i) => (
+              <div key={label}>
+                <h3>{label}</h3>
+                <ul>
+                  {comparison.map((row) => (
+                    <li key={row[0]}>
+                      {i === 1 ? (
+                        <Check size={19} aria-hidden="true" />
+                      ) : (
+                        <span aria-hidden="true">−</span>
+                      )}
+                      {row[i]}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
         <OrderPreview />
-        <aside className={styles.case} id="caso">
-          <h2>Caso real · Genyx</h2>
-          <p>
-            En Genyx organizamos las referencias que podían facturarse y
-            conectamos la preparación de los documentos de despacho. El equipo
-            dejó de consultar el PDF en cada paso y ahora puede seguir los
-            pedidos desde un solo portal.
-          </p>
-        </aside>
+        <ScopeSelector />
         <section id="proceso" className={styles.how}>
           <h2>Implementar el cambio no debería darte otro trabajo.</h2>
           <ol className={styles.phases}>
@@ -365,13 +409,23 @@ export default function OrderProcessingPage() {
         </section>
       </main>
       <footer>
-        <h2>Empecemos con una orden.</h2>
-        <p>
-          Muéstranos cómo pasa del correo a la factura y al despacho.
-          Revisaremos dónde se repite el trabajo y qué conviene resolver
-          primero.
-        </p>
-        <ScheduleAction />
+        <Image
+          src={siteContent.about.story.founder.image}
+          alt={siteContent.about.story.founder.name}
+          width={144}
+          height={144}
+          className={styles.founder}
+        />
+        <div>
+          <small>Hernando Morales · Lumora Partner</small>
+          <h2>¿Dónde se frenan tus pedidos?</h2>
+          <p>
+            Cuéntame cómo trabaja tu equipo. En 30 minutos identificaremos el
+            cuello de botella y elegiremos un primer paso para resolverlo.
+          </p>
+          <ScheduleAction />
+          <p className={styles.reassurance}>No necesitas preparar nada.</p>
+        </div>
       </footer>
       <div className={styles.foot}>
         <Link className={styles.brand} href="/">

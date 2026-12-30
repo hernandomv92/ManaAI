@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -234,7 +235,7 @@ export function ProductosClient() {
                     const integration = typeof item === "string" ? { name: item, logo: undefined } : item;
                     return (
                       <span key={integration.name} className="inline-flex items-center gap-2 rounded-full border border-[#CFDDF6] bg-[#F7F9FC] px-3 py-2 text-sm font-medium text-[#334A63]">
-                        {integration.logo ? <img src={integration.logo} alt="" aria-hidden="true" className="h-4 w-4 object-contain" loading="lazy" /> : null}
+                        {integration.logo ? <Image width={16} height={16} src={integration.logo} alt="" aria-hidden="true" className="h-4 w-4 object-contain" loading="lazy" /> : null}
                         {integration.name}
                       </span>
                     );

@@ -1,4 +1,6 @@
 import { siteContent } from "@/lib/content";
+import OrderPreview from "./OrderPreview";
+import Workload from "./Workload";
 import ScopeSelector from "./ScopeSelector";
 import type { Metadata } from "next";
 import { Mail, SlidersHorizontal, Box, Check } from "lucide-react";
@@ -28,6 +30,28 @@ const checklist = [
   ],
 ];
 
+const questions = [
+  [
+    "¿Tengo que cambiar mi sistema de facturación?",
+    "Primero revisamos cómo trabajas y qué conexiones permite tu sistema. Si algún paso necesita otra herramienta, lo vemos contigo antes de implementar el cambio.",
+  ],
+  [
+    "¿Puedo empezar sin automatizar la facturación?",
+    "Sí. Podemos empezar por recibir las órdenes y revisar las cantidades. Tu equipo puede seguir facturando como lo hace hoy.",
+  ],
+  [
+    "¿Qué pasa si una cantidad no coincide?",
+    "Podemos marcar el pedido para revisión y detener ese paso hasta que alguien de tu equipo confirme la cantidad. Tú defines quién lo autoriza.",
+  ],
+  [
+    "¿Cuánto cuesta implementar el cambio?",
+    "Depende de los pasos que quieras automatizar y de los sistemas que haya que conectar. En la llamada definimos por dónde empezar para poder cotizar ese alcance.",
+  ],
+  [
+    "¿Qué necesito para la llamada?",
+    "Solo contarnos cómo llega un pedido, quién lo procesa y en qué punto suele detenerse. No hace falta enviar documentos ni dar acceso a tus sistemas.",
+  ],
+];
 const comparison = [
   [
     "Volvían al PDF para saber qué podían facturar.",
@@ -186,104 +210,6 @@ function OrderPath() {
   );
 }
 
-const orders = [
-  {
-    number: 1084,
-    count: 12,
-    status: "Listo para despacho",
-    group: "ready",
-    invoice: true,
-    guide: true,
-  },
-  {
-    number: 1083,
-    count: 8,
-    status: "Revisar cantidades",
-    group: "pending",
-    invoice: false,
-    guide: false,
-  },
-  {
-    number: 1082,
-    count: 16,
-    status: "Despachado",
-    group: "sent",
-    invoice: true,
-    guide: true,
-  },
-  {
-    number: 1081,
-    count: 5,
-    status: "Falta la guía",
-    group: "pending",
-    invoice: true,
-    guide: false,
-  },
-];
-
-function OrderPreview() {
-  return (
-    <section className={styles.dashboard}>
-      <h2>¿Ya salió el pedido?</h2>
-      <p>
-        Tu equipo puede responder sin preguntarte a ti. Prueba los filtros para
-        ver qué pedidos ya salieron y cuáles necesitan atención.
-      </p>
-      <div className={styles.desk}>
-        <div className={styles.bar}>
-          <div>
-            <small>Vista de ejemplo</small>
-            <h3>Pedidos de hoy</h3>
-          </div>
-          <fieldset className={styles.filters}>
-            <legend className="sr-only">Filtrar por estado</legend>
-            <label>
-              <input name="estado" type="radio" value="all" defaultChecked />
-              Todos
-            </label>
-            <label>
-              <input name="estado" type="radio" value="pending" />
-              Por revisar
-            </label>
-            <label>
-              <input name="estado" type="radio" value="sent" />
-              Despachados
-            </label>
-          </fieldset>
-        </div>
-        <div className={styles.table}>
-          <table aria-label="Pedidos de ejemplo">
-            <thead>
-              <tr>
-                {["Pedido", "Contenido", "Factura", "Guía", "Estado"].map(
-                  (col) => (
-                    <th key={col} scope="col">
-                      {col}
-                    </th>
-                  ),
-                )}
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => (
-                <tr key={o.number} data-state={o.group}>
-                  <th scope="row">OC-{o.number}</th>
-                  <td>{o.count} referencias</td>
-                  <td>{o.invoice ? "Emitida" : "Pendiente"}</td>
-                  <td>{o.guide ? "Asignada" : "Sin asignar"}</td>
-                  <td>
-                    <b>{o.status}</b>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function OrderProcessingPage() {
   return (
     <div className={`${styles.page} ${display.variable} ${mono.variable}`}>
@@ -292,9 +218,10 @@ export default function OrderProcessingPage() {
           Lumora Partner
         </Link>
         <div className={styles.links}>
-          <a href="#pedidos">Pedidos</a>
+          <a href="#tiempo">Calcula tu tiempo</a>
           <a href="#caso">Caso Genyx</a>
           <a href="#alcance">Cómo funciona</a>
+          <a href="#preguntas">Preguntas</a>
         </div>
         <ScheduleAction />
       </nav>
@@ -322,11 +249,14 @@ export default function OrderProcessingPage() {
               dependa de ti.
             </h1>
             <p>
-              Automatizamos las tareas repetitivas desde que llega la orden
-              hasta el despacho. Tu equipo puede avanzar sin esperar por ti y tú
-              decides qué aprobar.
+              Automatizamos la lectura de las órdenes que llegan por correo y la
+              preparación de facturas y guías. Si una cantidad no coincide, tu
+              equipo puede revisarla antes de despachar.
             </p>
-            <ScheduleAction />
+            <div className={styles.actions}>
+              <ScheduleAction />
+              <a href="#ejemplo">Ver un pedido de ejemplo</a>
+            </div>
             <p className={styles.note}>
               En 30 minutos identificamos dónde se frena tu proceso y qué
               conviene resolver primero.
@@ -345,7 +275,7 @@ export default function OrderProcessingPage() {
         <section className={styles.problem} id="pedidos">
           <OrderPath />
           <div>
-            <h2>¿Cuánto de tu día se va en resolver pedidos?</h2>
+            <h2>¿Qué pasa cuando no estás?</h2>
             <p>
               Una orden llega cuando estás ocupado. Queda para después. Con las
               prisas, basta con copiar mal una cantidad para retrasar el
@@ -364,6 +294,9 @@ export default function OrderProcessingPage() {
             </ol>
           </div>
         </section>
+        <Workload>
+          <ScheduleAction />
+        </Workload>
         <section className={styles.case} id="caso">
           <div className={styles.tag}>Caso real · Genyx</div>
           <h2>
@@ -406,6 +339,17 @@ export default function OrderProcessingPage() {
               );
             })}
           </ol>
+        </section>
+        <section className={styles.faq} id="preguntas">
+          <h2>Antes de agendar</h2>
+          <div>
+            {questions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
         </section>
       </main>
       <footer>

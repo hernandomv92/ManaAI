@@ -749,34 +749,51 @@
   margin: 20px 0 0;
   text-wrap: pretty;
 }
+
 .inputs {
-  display: flex;
-  gap: 18px;
+  display: grid;
+  gap: 14px;
   margin-top: 30px;
 }
 .inputs label {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 16px;
-  flex: 1;
-  min-width: 0;
+  gap: 12px;
   font-weight: 500;
-  max-width: 230px;
+  cursor: pointer;
+}
+.inputs strong {
+  white-space: nowrap;
+  font-size: 1.15em;
+  color: var(--volt);
+  font-variant-numeric: tabular-nums;
 }
 .inputs input {
-  border-radius: 12px;
-  padding: 12px 16px;
-  color: var(--carbon);
-  font-size: 26px;
-  font-weight: 650;
+  display: block;
   width: 100%;
-  background: var(--white);
+  margin: 0;
+  height: 36px;
+  accent-color: var(--volt);
+  cursor: pointer;
 }
-.inputs input:focus-visible {
+.inputs input:focus-visible,
+.basis summary:focus-visible {
   outline: 3px solid var(--volt);
   outline-offset: 3px;
+}
+.basis {
+  margin-top: 12px;
+  font-size: var(--note);
+}
+.basis summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-block: 6px;
+}
+.basis p {
+  margin-top: 12px;
 }
 .result {
   padding: clamp(24px, 3vw, 48px);
@@ -784,17 +801,23 @@
   color: var(--carbon);
   border-radius: var(--panel);
 }
+
+.result {
+  container-type: inline-size;
+}
 .result output {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.22em;
-  align-items: baseline;
+  display: grid;
+  gap: 12px;
   margin-top: 22px;
-  font: 750 clamp(42px, 5vw, 76px)/1.07 var(--displayface);
-  letter-spacing: -0.07em;
+}
+.result output strong {
+  font: 750 clamp(28px, 16cqi, 76px)/1.07 var(--displayface);
+  letter-spacing: -0.06em;
+  overflow-wrap: anywhere;
 }
 .result output span {
-  white-space: nowrap;
+  font-size: var(--body);
+  font-weight: 550;
 }
 .result p {
   border-top: 1px solid #10121540;
@@ -901,9 +924,6 @@
   .page .faq {
     grid-template-columns: 1fr;
   }
-  .result output {
-    font-size: 54px;
-  }
   .faq summary {
     font-size: 19px;
   }
@@ -931,13 +951,6 @@
   .actions {
     align-items: flex-start;
     flex-direction: column;
-  }
-  .inputs input {
-    padding: 10px;
-    font-size: 21px;
-  }
-  .result output {
-    font-size: 40px;
   }
   .page .faq {
     gap: 10px;
